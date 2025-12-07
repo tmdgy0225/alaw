@@ -4,6 +4,8 @@ import ContractOriginalPage from "./ContractOriginalPage";
 import ClauseSummaryPage from "./ClauseSummaryPage";
 import RiskAnalysisPage from "./RiskAnalysisPage";
 import BottomSheet from "./BottomSheet";
+import DocumentSavePage from "./DocumentSavePage";
+import DocumentSavedCompletePage from "./DocumentSavedCompletePage";
 
 const pages = [
   { id: 0, label: "원문 보기" },
@@ -16,6 +18,10 @@ function ContractCarousel() {
   const [selectedText, setSelectedText] = useState<string | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
 
+  const [showSavePage, setShowSavePage] = useState(false);
+  const [showCompletePage, setShowCompletePage] = useState(false);
+  const [animOut, setAnimOut] = useState(false);
+
   const touchStartX = useRef<number | null>(null);
   const touchStartTime = useRef<number | null>(null);
   const [dragOffset, setDragOffset] = useState(0);
@@ -23,6 +29,49 @@ function ContractCarousel() {
   const viewportWidth =
     typeof window !== "undefined" ? window.innerWidth : 390;
 
+  const haptic = () => {
+    if (navigator.vibrate) navigator.vibrate(10);
+  };
+
+  /* PAGE5: 저장 완료 화면 */
+  if (showCompletePage) {
+    return (
+      <div className="phone-frame">
+        <div className="page-transition-scale-fade">
+          <DocumentSavedCompletePage
+            onBackHome={() => {
+              setShowCompletePage(false);
+            }}
+          />
+        </div>
+      </div>
+    );
+  }
+
+  /* PAGE4: 문서 저장 화면 */
+  if (showSavePage) {
+    return (
+      <div className="phone-frame">
+        <div className={animOut ? "page-transition-out" : "page-transition-scale-fade"}>
+          <DocumentSavePage
+            onBack={() => {
+              setAnimOut(true);
+              setTimeout(() => {
+                setShowSavePage(false);
+                setAnimOut(false);
+              }, 300);
+            }}
+            onSave={() => {
+              setShowSavePage(false);
+              setShowCompletePage(true);   // ★ 저장 완료 페이지로 이동!!
+            }}
+          />
+        </div>
+      </div>
+    );
+  }
+
+  /* 기본 Carousel 화면 */
   const onTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
     touchStartX.current = e.touches[0].clientX;
     touchStartTime.current = Date.now();
@@ -88,37 +137,12 @@ function ContractCarousel() {
     };
   };
 
-  /* -----------------------------
-       INDICATOR 요소 생성 규칙
-       index = 0 → [pill] ● ●
-       index = 1 → ● [pill] ●
-       index = 2 → ● ● [pill]
-  ------------------------------ */
   const getIndicator = () => {
     return (
       <div className="indicator">
-
-        {/* LEFT */}
-        {currentIndex === 0 ? (
-          <span className="indicator-pill">원문 보기</span>
-        ) : (
-          <span className="dot"></span>
-        )}
-
-        {/* CENTER */}
-        {currentIndex === 1 ? (
-          <span className="indicator-pill">요약 보기</span>
-        ) : (
-          <span className="dot"></span>
-        )}
-
-        {/* RIGHT */}
-        {currentIndex === 2 ? (
-          <span className="indicator-pill">안전 분석</span>
-        ) : (
-          <span className="dot"></span>
-        )}
-
+        {currentIndex === 0 ? <span className="indicator-pill">원문 보기</span> : <span className="dot"></span>}
+        {currentIndex === 1 ? <span className="indicator-pill">요약 보기</span> : <span className="dot"></span>}
+        {currentIndex === 2 ? <span className="indicator-pill">안전 분석</span> : <span className="dot"></span>}
       </div>
     );
   };
@@ -130,6 +154,17 @@ function ContractCarousel() {
       <div className="phone-header">
         <span className="back-btn" onClick={() => window.history.back()}>
           ← 이전으로 돌아가기
+        </span>
+
+        <span
+          className="button-press"
+          style={{ marginLeft: "auto", fontSize: 15, color: "#111", cursor: "pointer" }}
+          onClick={() => {
+            haptic();
+            setShowSavePage(true);
+          }}
+        >
+          다음 →
         </span>
       </div>
 
@@ -166,7 +201,6 @@ function ContractCarousel() {
         </div>
       </div>
 
-      {/* FIXED INDICATOR */}
       {getIndicator()}
 
       {sheetOpen && (
