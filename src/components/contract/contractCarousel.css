@@ -1,6 +1,4 @@
-/* ==============================
-   PHONE FRAME
-============================== */
+/* PHONE FRAME */
 
 .phone-frame {
   position: relative;
@@ -29,10 +27,7 @@
   background: #ffffff;
 }
 
-/* ==============================
-   HEADER
-============================== */
-
+/* HEADER*/
 .phone-header {
   height: 52px;
   padding: 0 18px;
@@ -50,9 +45,7 @@
   cursor: pointer;
 }
 
-/* ==============================
-   CAROUSEL
-============================== */
+/* CAROUSEL */
 
 .carousel-viewport {
   flex: 1;
@@ -116,9 +109,7 @@
   cursor: pointer;
 }
 
-/* ==============================
-   BOTTOM SHEET (LLM 설명 탭)
-============================== */
+/* llm tap 설명*/
 
 .bottom-sheet {
   position: absolute;
@@ -179,9 +170,7 @@
   white-space: pre-line;
 }
 
-/* ==============================
-   MODE SWITCH (텍스트/이미지 보기)
-============================== */
+/*text - image change*/
 
 .mode-switch-header {
   display: flex;
@@ -203,10 +192,6 @@
 .switch-btn:hover {
   opacity: 0.85;
 }
-
-/* ==============================
-   IMAGE MODE
-============================== */
 
 .image-view-wrapper {
   width: 100%;

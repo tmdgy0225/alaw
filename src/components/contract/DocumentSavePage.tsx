@@ -2,7 +2,7 @@ import React, { useState } from "react";
 
 interface Props {
   onBack: () => void;
-  onSave: () => void;   // ★ 추가됨
+  onSave: () => void;  
 }
 
 function DocumentSavePage({ onBack, onSave }: Props) {
@@ -96,7 +96,7 @@ function DocumentSavePage({ onBack, onSave }: Props) {
           fontWeight: 600,
           cursor: "pointer"
         }}
-        onClick={onSave}   // ★ 여기에서 저장 완료 페이지로 이동됨
+        onClick={onSave} 
       >
         내 문서에 저장하기
       </button>

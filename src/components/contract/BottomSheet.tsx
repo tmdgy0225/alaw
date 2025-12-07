@@ -103,8 +103,7 @@ function BottomSheet({ selectedText, onClose }: Props) {
         <div className="sheet-divider" />
 
         <p className="sheet-placeholder">
-          선택한 문장이나 단어에 대해 RAG로 학습된 LLM이 설명을 제공하는 영역입니다.
-          실제 서비스에서는 이곳에 API 응답 결과가 표시됩니다.
+          선택한 문장, 단어의 llm 설명이 나옴
         </p>
       </div>
     </>
