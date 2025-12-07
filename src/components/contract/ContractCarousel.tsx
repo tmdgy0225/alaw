@@ -1,84 +1,173 @@
-import React, { useRef, useState } from 'react'
-import './contractCarousel.css'
-import ContractOriginalPage from './ContractOriginalPage'
-import ClauseSummaryPage from './ClauseSummaryPage'
-import RiskAnalysisPage from './RiskAnalysisPage'
-import BottomSheet from './BottomSheet'
+import React, { useRef, useState } from "react";
+import "./contractCarousel.css";
+import ContractOriginalPage from "./ContractOriginalPage";
+import ClauseSummaryPage from "./ClauseSummaryPage";
+import RiskAnalysisPage from "./RiskAnalysisPage";
+import BottomSheet from "./BottomSheet";
 
-type PageId = 'original' | 'summary' | 'risk'
-const pages: PageId[] = ['original', 'summary', 'risk']
+const pages = [
+  { id: 0, label: "원문 보기" },
+  { id: 1, label: "요약 보기" },
+  { id: 2, label: "안전 분석" }
+];
 
 function ContractCarousel() {
-  const [currentIndex, setCurrentIndex] = useState(0)
-  const [selectedText, setSelectedText] = useState<string | null>(null)
-  const [sheetOpen, setSheetOpen] = useState(false)
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [selectedText, setSelectedText] = useState<string | null>(null);
+  const [sheetOpen, setSheetOpen] = useState(false);
 
-  const touchStartX = useRef<number | null>(null)
-  const touchEndX = useRef<number | null>(null)
-  const minSwipeDistance = 40
+  const touchStartX = useRef<number | null>(null);
+  const touchStartTime = useRef<number | null>(null);
+  const [dragOffset, setDragOffset] = useState(0);
 
-  const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
-    touchStartX.current = e.touches[0].clientX
-  }
+  const viewportWidth =
+    typeof window !== "undefined" ? window.innerWidth : 390;
 
-  const handleTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
-    touchEndX.current = e.touches[0].clientX
-  }
+  const onTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    touchStartX.current = e.touches[0].clientX;
+    touchStartTime.current = Date.now();
+    setDragOffset(0);
+  };
 
-  const handleTouchEnd = () => {
-    if (touchStartX.current === null || touchEndX.current === null) return
+  const onTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (touchStartX.current === null) return;
+    const delta = e.touches[0].clientX - touchStartX.current;
+    let adjusted = delta;
 
-    const diff = touchStartX.current - touchEndX.current
-    if (Math.abs(diff) < minSwipeDistance) return
+    if (currentIndex === 0 && delta > 0) adjusted = delta * 0.35;
+    else if (currentIndex === pages.length - 1 && delta < 0)
+      adjusted = delta * 0.35;
 
-    if (diff > 0 && currentIndex < pages.length - 1) {
-      setCurrentIndex(currentIndex + 1)
-    } else if (diff < 0 && currentIndex > 0) {
-      setCurrentIndex(currentIndex - 1)
+    setDragOffset(adjusted);
+  };
+
+  const onTouchEnd = () => {
+    if (touchStartX.current === null || touchStartTime.current === null) {
+      setDragOffset(0);
+      return;
     }
-  }
+
+    const distance = dragOffset;
+    const time = Date.now() - touchStartTime.current;
+    const velocity = distance / time;
+
+    const threshold = viewportWidth * 0.22;
+    let next = currentIndex;
+
+    if (velocity < -0.45 && currentIndex < pages.length - 1) next = currentIndex + 1;
+    else if (velocity > 0.45 && currentIndex > 0) next = currentIndex - 1;
+    else if (Math.abs(distance) > threshold) {
+      if (distance < 0 && currentIndex < pages.length - 1) next = currentIndex + 1;
+      else if (distance > 0 && currentIndex > 0) next = currentIndex - 1;
+    }
+
+    setCurrentIndex(next);
+    setDragOffset(0);
+  };
 
   const handleHighlightClick = (text: string) => {
-    setSelectedText(text)
-    setSheetOpen(true)
-  }
+    setSelectedText(text);
+    setSheetOpen(true);
+  };
+
+  const pageStyle = (index: number) => {
+    const base = index - currentIndex;
+    const progress = dragOffset / viewportWidth;
+    const relative = base - progress;
+    const abs = Math.abs(relative);
+
+    const scale = 1 - Math.min(abs * 0.12, 0.14);
+    const opacity = 1 - Math.min(abs * 0.4, 0.5);
+    const translateY = Math.min(abs * 15, 18);
+
+    return {
+      width: "100%",
+      height: "100%",
+      transform: `scale(${scale}) translateY(${translateY}px)`,
+      opacity
+    };
+  };
+
+  /* -----------------------------
+       INDICATOR 요소 생성 규칙
+       index = 0 → [pill] ● ●
+       index = 1 → ● [pill] ●
+       index = 2 → ● ● [pill]
+  ------------------------------ */
+  const getIndicator = () => {
+    return (
+      <div className="indicator">
+
+        {/* LEFT */}
+        {currentIndex === 0 ? (
+          <span className="indicator-pill">원문 보기</span>
+        ) : (
+          <span className="dot"></span>
+        )}
+
+        {/* CENTER */}
+        {currentIndex === 1 ? (
+          <span className="indicator-pill">요약 보기</span>
+        ) : (
+          <span className="dot"></span>
+        )}
+
+        {/* RIGHT */}
+        {currentIndex === 2 ? (
+          <span className="indicator-pill">안전 분석</span>
+        ) : (
+          <span className="dot"></span>
+        )}
+
+      </div>
+    );
+  };
 
   return (
     <div className="phone-frame">
       <div className="phone-notch" />
 
       <div className="phone-header">
-        <span className="header-title">AI 계약서 분석기</span>
-        <span className="header-subtitle">내 계약서</span>
+        <span className="back-btn" onClick={() => window.history.back()}>
+          ← 이전으로 돌아가기
+        </span>
       </div>
 
       <div
         className="carousel-viewport"
-        onTouchStart={handleTouchStart}
-        onTouchMove={handleTouchMove}
-        onTouchEnd={handleTouchEnd}
+        onTouchStart={onTouchStart}
+        onTouchMove={onTouchMove}
+        onTouchEnd={onTouchEnd}
       >
         <div
           className="carousel-wrapper"
-          style={{ transform: `translateX(-${currentIndex * 100}%)` }}
+          style={{
+            transform: `translateX(calc(-${currentIndex * 100}% + ${dragOffset}px))`,
+            transition: dragOffset === 0 ? "transform 0.28s ease-out" : "none"
+          }}
         >
           <div className="carousel-page">
-            <ContractOriginalPage onSelect={handleHighlightClick} />
+            <div style={pageStyle(0)}>
+              <ContractOriginalPage onSelect={handleHighlightClick} />
+            </div>
           </div>
+
           <div className="carousel-page">
-            <ClauseSummaryPage onSelect={handleHighlightClick} />
+            <div style={pageStyle(1)}>
+              <ClauseSummaryPage onSelect={handleHighlightClick} />
+            </div>
           </div>
+
           <div className="carousel-page">
-            <RiskAnalysisPage onSelect={handleHighlightClick} />
+            <div style={pageStyle(2)}>
+              <RiskAnalysisPage onSelect={handleHighlightClick} />
+            </div>
           </div>
         </div>
       </div>
 
-      <div className="indicator">
-        {pages.map((_, i) => (
-          <span key={i} className={i === currentIndex ? 'dot active' : 'dot'} />
-        ))}
-      </div>
+      {/* FIXED INDICATOR */}
+      {getIndicator()}
 
       {sheetOpen && (
         <BottomSheet
@@ -87,7 +176,7 @@ function ContractCarousel() {
         />
       )}
     </div>
-  )
+  );
 }
 
-export default ContractCarousel
+export default ContractCarousel;

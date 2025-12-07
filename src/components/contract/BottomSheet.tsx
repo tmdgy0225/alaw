@@ -1,62 +1,114 @@
-import { useRef, useState } from 'react'
-import './contractCarousel.css'
+import { useRef, useState, useEffect } from "react";
+import "./contractCarousel.css";
 
 type Props = {
-  selectedText: string | null
-  onClose: () => void
-}
+  selectedText: string | null;
+  onClose: () => void;
+};
 
 function BottomSheet({ selectedText, onClose }: Props) {
-  const [height, setHeight] = useState(240)
-  const startY = useRef(0)
-  const startHeight = useRef(240)
+  const minHeight = 180;
+  const midHeight = 360;
+  const maxHeight = 600;
 
-  const minHeight = 160
-  const maxHeight = 600
+  const [height, setHeight] = useState(minHeight);
+  const [openAnim, setOpenAnim] = useState(false);
+
+  const startY = useRef(0);
+  const startHeight = useRef(minHeight);
+
+  const [isDragging, setIsDragging] = useState(false);
+
+  const backdropClose = () => {
+    setOpenAnim(false);
+    setTimeout(onClose, 250);
+  };
+
+  useEffect(() => {
+    setTimeout(() => setOpenAnim(true), 20);
+    setHeight(minHeight);
+  }, []);
 
   const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
-    startY.current = e.touches[0].clientY
-    startHeight.current = height
-  }
+    startY.current = e.touches[0].clientY;
+    startHeight.current = height;
+    setIsDragging(true);
+  };
 
   const handleTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
-    const currentY = e.touches[0].clientY
-    const diff = startY.current - currentY
-    let nextHeight = startHeight.current + diff
-    if (nextHeight < minHeight) nextHeight = minHeight
-    if (nextHeight > maxHeight) nextHeight = maxHeight
-    setHeight(nextHeight)
-  }
+    if (!isDragging) return;
 
-  const handleTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
-    const endY = e.changedTouches[0].clientY
-    const diff = endY - startY.current
-    if (diff > 80) onClose()
-  }
+    const currentY = e.touches[0].clientY;
+    const diff = startY.current - currentY;
+
+    let nextHeight = startHeight.current + diff;
+
+    if (nextHeight < minHeight) {
+      nextHeight = minHeight - (minHeight - nextHeight) * 0.25;
+    } else if (nextHeight > maxHeight) {
+      nextHeight = maxHeight + (nextHeight - maxHeight) * 0.25;
+    }
+
+    setHeight(nextHeight);
+  };
+
+  const handleTouchEnd = () => {
+    setIsDragging(false);
+
+    if (height < minHeight + 60) {
+      snapTo(minHeight);
+      return;
+    }
+
+    const snapRanges = [
+      { point: minHeight, dist: Math.abs(height - minHeight) },
+      { point: midHeight, dist: Math.abs(height - midHeight) },
+      { point: maxHeight, dist: Math.abs(height - maxHeight) },
+    ];
+
+    snapRanges.sort((a, b) => a.dist - b.dist);
+    snapTo(snapRanges[0].point);
+  };
+
+  const snapTo = (target: number) => {
+    setHeight(target);
+  };
 
   return (
-    <div
-      className="bottom-sheet"
-      style={{ height }}
-      onTouchStart={handleTouchStart}
-      onTouchMove={handleTouchMove}
-      onTouchEnd={handleTouchEnd}
-    >
-      <div className="sheet-handle" />
-      <h3 className="sheet-title">선택된 문구</h3>
-      <p className="sheet-selected-text">{selectedText || '선택된 문구가 없습니다.'}</p>
+    <>
+      {/* DIMMED BACKDROP */}
+      <div
+        className={`sheet-backdrop ${openAnim ? "open" : ""}`}
+        onClick={backdropClose}
+      />
 
-      <h4 className="sheet-label">LLM API Key</h4>
-      <input className="sheet-input" placeholder="API Key를 입력하세요" />
+      <div
+        className={`bottom-sheet slide-up ${openAnim ? "open" : ""}`}
+        style={{
+          height,
+          transition: isDragging ? "none" : "transform 0.35s cubic-bezier(0.18,0.89,0.32,1.28)",
+        }}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+      >
+        <div className="sheet-handle" />
 
-      <div className="sheet-divider" />
+        <h3 className="sheet-title">선택된 문구</h3>
+        <p className="sheet-selected-text">{selectedText ?? "선택된 문구가 없습니다."}</p>
 
-      <p className="sheet-placeholder">
-        선택한 문장이나 단어에 대해 RAG로 학습된 LLM이 설명을 제공하는 영역입니다.
-        실제 서비스에서는 이곳에 API 응답 결과가 표시됩니다.
-      </p>
-    </div>
-  )
+        <h4 className="sheet-label">LLM API Key</h4>
+        <input className="sheet-input" placeholder="API Key를 입력하세요" />
+
+        <div className="sheet-divider" />
+
+        <p className="sheet-placeholder">
+          선택한 문장이나 단어에 대해 RAG로 학습된 LLM이 설명을 제공하는 영역입니다.
+          실제 서비스에서는 이곳에 API 응답 결과가 표시됩니다.
+        </p>
+      </div>
+    </>
+  );
 }
 
-export default BottomSheet
+export default BottomSheet;
