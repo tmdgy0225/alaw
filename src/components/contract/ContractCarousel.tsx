@@ -63,7 +63,7 @@ function ContractCarousel() {
             }}
             onSave={() => {
               setShowSavePage(false);
-              setShowCompletePage(true);   // ★ 저장 완료 페이지로 이동!!
+              setShowCompletePage(true); 
             }}
           />
         </div>

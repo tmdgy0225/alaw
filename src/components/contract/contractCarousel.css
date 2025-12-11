@@ -101,7 +101,7 @@
   gap: 10px;
 }
 
-/* 하이라이트 된 텍스트 (밑줄/형광펜 느낌) */
+/* 하이라이트 된 텍스트 (일단 밑줄/형광펜 느낌) */
 .highlight {
   background: #fff59d;
   border-radius: 4px;
@@ -246,9 +246,7 @@
   border-radius: 50%;
 }
 
-/* ============================
-   BottomSheet Slide Animation
-=============================== */
+/* BottomSheet Slide Animation */
 
 .bottom-sheet.slide-up {
   transform: translateY(100%);
@@ -259,9 +257,7 @@
   transform: translateY(0);
 }
 
-/* ===============================
-   BACKDROP DIMMED
-================================ */
+/* BACKDROP DIMMED */
 .sheet-backdrop {
   position: fixed;
   inset: 0;
